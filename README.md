@@ -2,6 +2,10 @@
 
 When a customer pays more than the shelf price, the store needs to know which offer applied at checkout and how much was at stake. Shelftrace reconstructs the price from an approved schedule, ranks discrepancies by amount, and gives reviewers the source rows behind each decision. A local text classifier suggests which team to investigate first.
 
+[![A reviewer traces a C$24 overcharge to a missed member offer](docs/media/shelftrace.gif)](docs/media/shelftrace.mp4)
+
+[Watch the 16-second film with sound · 1080p](docs/media/shelftrace.mp4)
+
 ![Exception desk showing a C$24 overcharge on four packs of coffee](docs/desk.png)
 
 ## Follow a receipt
