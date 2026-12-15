@@ -1,0 +1,16 @@
+name: Validate price investigations
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check --select E4,E7,E9,F shelf samples
+      - run: python -m pytest -q
+      - run: python -m shelf.triage samples/evaluation.tsv

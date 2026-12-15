@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block nav %}<button class="plain" data-open="history">Batches</button><button data-open="import" class="add">＋ Import CSV</button><form method="post" action="/logout"><input type="hidden" name="token" value="{{token}}"><button class="plain">Sign out</button></form>{% endblock %}
+{% block main %}
+<div class="row heading"><div class="grow"><small>Pricing operations</small><h1>Exception desk</h1></div>{% if b %}<button data-open="history" class="ghost">{{b.title}} &nbsp;⌄</button>{% endif %}</div>
+{% if b %}
+<section class="summary card"><div><small>Receipts checked</small><strong>{{total}}</strong>{{matched}} matched across {{locations}} stores</div>
+<div><small>Active exceptions</small><strong>{{counts.Active}}</strong>{{counts.Reviewed}} reviewed</div>
+<div><small>Open overcharges</small><strong class="red">{{over|cad}}</strong>CAD · customer impact</div>
+<div><small>Open undercharges</small><strong>{{under|cad}}</strong>CAD · sales shortfall</div></section>
+<div class="split"><section class="card tray"><nav>{% for tab,n in counts.items() %}<a class="{{'current' if group==tab}}" href="/?batch={{b.id}}&group={{tab}}">{{tab}} <span>{{n}}</span></a>{% endfor %}</nav>
+<form role="search"><input type="hidden" name="batch" value="{{b.id}}"><input type="hidden" name="group" value="{{group}}"><input type="search" name="q" value="{{q}}" maxlength="60" placeholder="Search SKU, store, issue or receipt" aria-label="Search receipts"><button class="ghost">Find</button></form>
+{% for row in items %}<a class="item {{'picked' if record.id==row.id}}" href="/?batch={{b.id}}&case={{row.id}}&group={{group}}&page={{page}}&q={{q|urlencode}}#case">
+{% set sku=row.sku %}{% include "pack.html" %}<div class="grow"><b>{{row.product}}</b><p>{{row.store|replace('-',' ')}} · {{row.event}}</p></div><div class="end"><b class="{{'red' if (row.delta or 0)>0}}">{{row.delta|cad(true)}}</b><p>{{row.outcome}}</p></div></a>
+{% else %}<p class="empty">No matching items. <a href="/?batch={{b.id}}&group=All">Show all receipts</a></p>{% endfor %}
+{% if pages>1 %}<div class="pager row">{% if page>1 %}<a href="/?batch={{b.id}}&group={{group}}&q={{q|urlencode}}&page={{page-1}}">← Previous</a>{% endif %}<span class="grow">Page {{page}} / {{pages}}</span>{% if page<pages %}<a href="/?batch={{b.id}}&group={{group}}&q={{q|urlencode}}&page={{page+1}}">Next →</a>{% endif %}</div>{% endif %}
+</section>
+{% if record %}{% set r=record %}<section id="case" class="card dossier">
+<div class="row top"><small class="grow">Receipt &nbsp; / &nbsp; {{r.event_id}} &nbsp;·&nbsp; v{{r.version}}</small><span class="flag">{{r.state}}</span><a class="packet" href="/api/cases/{{r.id}}">Evidence ↓</a></div>
+<div class="row product">{% set sku=r.sku %}{% include "pack.html" %}<div class="grow"><h2>{{r.product}}</h2><p>{{r.sku}} · {{r.store|replace('-',' ')}} · {{'Member' if r.member=='yes' else 'Standard'}} · {{r.units}} unit{{'s' if r.units!=1}}</p></div>{% if r.state!='Clear' %}<button data-open="review">{{'Reopen' if r.state in ('Resolved','Dismissed') else 'Review case'}} →</button>{% endif %}</div>
+<div class="prices"><div>Expected<strong>{{r.expected|cad}}</strong></div><div>Shelf label<strong>{{r.shelf|cad}}</strong></div><div>Till price<strong>{{r.paid|cad}}</strong></div><div class="variance">{{r.outcome}}<strong>{{r.delta|cad(true)}}</strong></div></div>
+<p class="formula">{% if r.issue %}{{r.issue}}. Exposure excluded pending evidence.{% else %}({{r.paid|cad}} − {{r.expected|cad}}) × {{r.units}} = {{r.delta|cad(true)}} CAD &nbsp; · &nbsp; {{r.observed_at|replace('T',' ')}}{% endif %}</p>
+{% if r.state!='Clear' %}<div class="analysis"><div class="row"><small class="grow">{{'Rule check' if r.issue else 'Local ML · Suggested cause'}}</small>{% if r.ai.example %}<span>{{r.ai.similarity}}% text similarity</span>{% endif %}</div>
+<h3>{{r.ai.label}}</h3><p>{{r.ai.action}}</p>
+{% if not r.issue %}<details><summary>Why this suggestion?</summary><p>Receipt record {{r.line}} · {{r.note or 'No note supplied'}}</p><p>{% if r.ai.example %}Closest supporting example #{{r.ai.example_id}} · {{r.ai.example}}. Similarity measures text overlap and does not estimate probability.{% else %}Weak or ambiguous match. No cause assigned.{% endif %}</p></details>{% endif %}</div>{% endif %}
+<div class="row"><h3 class="grow">Price reconstruction</h3><small>{{r.rules|length}} rules</small></div>
+<div class="scroll"><table><thead><tr><th>Source rule</th><th>Audience</th><th>Priority</th><th>Unit price</th><th>Result</th></tr></thead><tbody>
+{% for x in r.rules %}<tr class="{{'applied' if x.status=='Applied'}}"><td>{{x.rule_id}}</td><td>{{x.audience|capitalize}}</td><td>{{x.priority}}</td><td>{{x.price|cad}}</td><td>{{x.status}}</td></tr>{% else %}<tr><td colspan="5">No matching rules</td></tr>{% endfor %}</tbody></table></div>
+<details><summary>Source records &amp; effective times</summary>
+<p>{{r.event_id}} · Receipts CSV record {{r.line}} · {{r.note}}</p>
+{% for x in r.rules %}<p>{{x.rule_id}} · Prices CSV record {{x.line}}<br>{{x.start}} → {{x.end}} (exclusive)</p>{% endfor %}<p>Approved schedule SHA-256<br>{{b.price_hash}}</p><p>Receipt file SHA-256<br>{{b.receipt_hash}}</p></details>
+<details {{'open' if r.history}}><summary>Review history ({{r.history|length}})</summary>
+{% for e in r.history|reverse %}<p>{{e.when[:19]}} UTC · {{e.actor}} · {{e.state}} · {{e.label}}<br>{{e.reason}}</p>{% else %}<p>No decisions yet.</p>{% endfor %}</details>
+</section>
+<dialog id="review"><button class="close" aria-label="Close">×</button><small>{{r.event_id}} / Revision {{r.version}}</small><h2>{{r.product}}</h2><p>Record a decision. No register prices or customer payments change here.</p>
+<form method="post" action="/decision/{{r.id}}"><input type="hidden" name="token" value="{{token}}"><input type="hidden" name="version" value="{{r.version}}">
+<label>Decision<select name="state">{% if r.state in ("Dismissed","Resolved") %}<option value="Open">Reopen</option>{% else %}<option>Investigating</option><option>Resolved</option><option>Dismissed</option>{% if r.state=="Investigating" %}<option>Open</option>{% endif %}{% endif %}</select></label>
+<label>Reviewed cause<select name="label">{% for label in actions %}<option {{'selected' if label==r.ai.label}}>{{label}}</option>{% endfor %}</select></label>
+<label>Evidence and next steps<textarea name="reason" minlength="8" maxlength="500" rows="4" required></textarea></label><button>Save decision</button></form></dialog>
+{% else %}<div class="card empty">Select a receipt from another queue.</div>{% endif %}</div>
+{% else %}<section class="card empty"><h2>Start a price investigation</h2><p>Import approved prices and receipt lines to begin.</p><button data-open="import">Import files</button></section>{% endif %}
+<dialog id="history"><button class="close" aria-label="Close">×</button><h2>Imported batches</h2>{% for x in batches %}<a class="item" href="/?batch={{x.id}}">{{x.title}} · {{x.added[:10]}}</a>{% else %}<p>No batches yet.</p>{% endfor %}</dialog>
+<dialog id="import"><button class="close" aria-label="Close">×</button><h2>Import batch</h2><p>Upload both UTF-8 files. One row per receipt line, CAD unit prices before tax, timestamps with offsets. Maximum 5,000 rows and 1 MB each. Exclude personal details.</p>
+<p>Examples · <a href="/file/prices">Price schedule</a> · <a href="/file/receipts">Receipt lines</a></p>
+<form method="post" enctype="multipart/form-data" action="/import"><input type="hidden" name="token" value="{{token}}"><label>Batch name<input name="title" required maxlength="80"></label><label>Approved prices<input type="file" name="prices" accept=".csv" required></label><label>Receipts<input type="file" name="receipts" accept=".csv" required></label><button>Check prices</button></form></dialog>
+{% endblock %}

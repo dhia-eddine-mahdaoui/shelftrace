@@ -1,0 +1,32 @@
+Register sync	Terminal offline during overnight file delivery
+Register sync	Price feed delayed at checkout lane
+Register sync	Store server missed the morning batch
+Register sync	Register replay queue contains an old catalog
+Register sync	Till cache stale after a failed update
+Register sync	Terminal rejected the catalog file
+Register sync	Sync job timed out on one register
+Register sync	POS update missing across all lanes
+Shelf label	Printed shelf ticket still on display
+Shelf label	Electronic tag battery empty
+Shelf label	Old sticker on aisle display
+Shelf label	Associate could not print replacement labels
+Shelf label	Endcap signage missed during reset
+Shelf label	Paper shelf label displays expired amount
+Shelf label	Wrong tag beside correct barcode
+Shelf label	Label printer jam in produce aisle
+Loyalty	Member card scanned after tender
+Loyalty	Cashier could not link loyalty account
+Loyalty	Customer rewards lookup failed
+Loyalty	Membership discount missing despite card scan
+Loyalty	Points redemption blocked at checkout
+Loyalty	Loyalty token rejected by gateway
+Loyalty	Rewards account expired
+Loyalty	Member ID not attached to basket
+Promotion	Campaign ended early at store
+Promotion	Weekend offer activated before start
+Promotion	Coupon stacked twice during flash sale
+Promotion	Promo activation failed at midnight
+Promotion	Competing campaigns overlap in calendar
+Promotion	Sale markdown expired at wrong time
+Promotion	Promotion schedule timezone incorrect
+Promotion	Discount rule conflicts with seasonal offer

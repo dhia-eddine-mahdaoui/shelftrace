@@ -1,0 +1,20 @@
+Register sync	Checkout sync missed the morning file
+Register sync	Stale catalog in till cache
+Register sync	Lane terminal offline
+Register sync	Register update queue stuck
+Shelf label	Battery failed in the shelf tag
+Shelf label	Old signage remains on the endcap
+Shelf label	Display sticker not replaced
+Shelf label	Cannot print aisle labels
+Loyalty	Rewards lookup returns no account
+Loyalty	Member card not linked
+Loyalty	Points redemption issue
+Loyalty	Gateway denied loyalty token
+Promotion	Holiday campaign started too early
+Promotion	Weekend offer ended yesterday
+Promotion	Flash sale coupon repeated
+Promotion	Timezone shifted promo activation
+Manual review	Customer called to ask for a refund
+Manual review	Check tomorrow
+Manual review	Manager requested investigation
+Manual review	Unclear cause
